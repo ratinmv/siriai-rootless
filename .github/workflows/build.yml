@@ -37,9 +37,7 @@ jobs:
 
       - name: Install iOS toolchain
         run: |
-          curl --fail --location --retry 3 \\
-            https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz \\
-            --output "$RUNNER_TEMP/iOSToolchain-x86_64.tar.xz"
+          curl --fail --location --retry 3 https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz --output "$RUNNER_TEMP/iOSToolchain-x86_64.tar.xz"
           tar -xJf "$RUNNER_TEMP/iOSToolchain-x86_64.tar.xz" -C "$HOME/theos/toolchain/"
           test -x "$HOME/theos/toolchain/linux/iphone/bin/clang"
 
