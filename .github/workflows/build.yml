@@ -1,35 +1,53 @@
-name: Build Rootless DEB
+name: Build SiriAI Rootless DEB
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siriai-rootless-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: macos-latest
+    name: Compile rootless package
+    runs-on: macos-14
     steps:
-      - name: Checkout repo
-        run: |
-          git clone --depth 1 --branch "${{ github.ref_name }}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+      - name: Check out source
+        uses: actions/checkout@v4
 
-      - name: Set up Theos
+      - name: Install build dependencies
         run: |
-          git clone --recursive https://github.com/theos/theos.git ~/theos
           brew install ldid xz dpkg
 
-      - name: Download iOS 16.5 SDK
+      - name: Install Theos
         run: |
-          mkdir -p ~/theos/sdks
-          curl -L https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz | tar -xJ -C ~/theos/sdks
+          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
 
-      - name: Build .deb package
+      - name: Install iOS SDK
         run: |
-          export THEOS=~/theos
+          mkdir -p "$HOME/theos/sdks"
+          curl --fail --location --retry 3 \
+            https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz \
+            --output "$RUNNER_TEMP/iPhoneOS16.5.sdk.tar.xz"
+          tar -xJf "$RUNNER_TEMP/iPhoneOS16.5.sdk.tar.xz" -C "$HOME/theos/sdks"
+          test -d "$HOME/theos/sdks/iPhoneOS16.5.sdk"
+
+      - name: Build package
+        run: |
+          make clean
           make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          test -n "$(find packages -maxdepth 1 -name '*.deb' -print -quit)"
 
-      - name: Upload .deb artifact
-        uses: actions/upload-artifact@v5
+      - name: Upload Debian package
+        uses: actions/upload-artifact@v4
         with:
           name: SiriAI-rootless-deb
           path: packages/*.deb
+          if-no-files-found: error
+          retention-days: 14
