@@ -163,7 +163,7 @@ static void toggleSiriAI(void) {
             glowLayer.colors = @[
                 (id)[UIColor systemPinkColor].CGColor,
                 (id)[UIColor systemPurpleColor].CGColor,
-                (id)[UIColor systemCyanColor].CGColor,
+                (id)[UIColor colorWithRed:0.0 green:0.75 blue:1.0 alpha:1.0].CGColor,
                 (id)[UIColor systemOrangeColor].CGColor
             ];
             glowLayer.startPoint = CGPointMake(0, 0);
