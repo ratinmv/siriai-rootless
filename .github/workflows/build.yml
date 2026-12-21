@@ -20,7 +20,15 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang ldid xz-utils dpkg-dev fakeroot perl python3
+          sudo apt-get install -y build-essential clang xz-utils dpkg-dev fakeroot perl python3 curl
+
+      - name: Install ldid
+        run: |
+          sudo curl --fail --location --retry 3 \
+            https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_linux_x86_64 \
+            --output /usr/local/bin/ldid
+          sudo chmod +x /usr/local/bin/ldid
+          ldid -h >/dev/null 2>&1 || true
 
       - name: Install Theos
         run: |
