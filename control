@@ -1,0 +1,9 @@
+Package: com.ratin.siriai
+Name: SiriAI
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Standalone Apple Intelligence-style glowing border & floating AI prompt bar for iOS 15 (Dopamine rootless). No Shortcuts or API key required (connects to local Ollama or Pollinations).
+Maintainer: Ratin
+Author: Ratin
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000)
