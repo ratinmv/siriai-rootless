@@ -163,6 +163,7 @@ static BOOL SaveAPIKey(NSString *key, NSString *account) {
     self.providerControl = [[UISegmentedControl alloc] initWithItems:@[@"OpenRouter", @"Groq"]];
     self.providerControl.translatesAutoresizingMaskIntoConstraints = NO;
     self.providerControl.selectedSegmentIndex = [self.provider isEqualToString:@"groq"] ? 1 : 0;
+    [self.providerControl addTarget:self action:@selector(providerChanged) forControlEvents:UIControlEventValueChanged];
     [self.settingsPanel addSubview:self.providerControl];
 
     UILabel *modelLabel = [self settingsLabel:@"Model"];
@@ -265,6 +266,12 @@ static BOOL SaveAPIKey(NSString *key, NSString *account) {
         self.settingsPanel.hidden = NO;
         self.statusLabel.text = @"Add an API key to begin";
     }
+}
+
+- (void)providerChanged {
+    self.modelField.text = self.providerControl.selectedSegmentIndex == 1
+        ? @"llama-3.3-70b-versatile"
+        : @"openai/gpt-4o-mini";
 }
 
 - (void)showSettings {
@@ -386,6 +393,7 @@ static BOOL SaveAPIKey(NSString *key, NSString *account) {
         }
         if (error) {
             dispatch_async(dispatch_get_main_queue(), ^{
+                if (self.didSendTranscript) return;
                 if (self.lastTranscript.length > 0) [self sendRecognizedSpeech];
                 else [self setVoiceState:@"I didn't catch that. Try again." buttonTitle:@"Start speaking"];
             });
