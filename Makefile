@@ -1,5 +1,5 @@
 THEOS_PACKAGE_SCHEME = rootless
-TARGET := iphone:clang:latest:15.0
+TARGET := iphone:clang:16.5:14.0
 INSTALL_TARGET_PROCESSES = SpringBoard
 
 include $(THEOS)/makefiles/common.mk
