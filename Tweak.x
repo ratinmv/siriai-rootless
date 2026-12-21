@@ -1,9 +1,9 @@
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
 
-// Default endpoint: Pollinations (no API key needed)
-// To use your local PC with Ollama, change to:
-// @"http://YOUR_PC_IP:11434/v1/chat/completions" and model @"llama3.2"
+@interface UIStatusBarWindow : UIWindow
+@end
+
 static NSString *const kAIEndpoint = @"https://text.pollinations.ai/openai/v1/chat/completions";
 static NSString *const kAIModel = @"openai";
 
@@ -199,7 +199,6 @@ static void toggleSiriAI(void) {
     });
 }
 
-// Triple-press the Home button or post Darwin notification com.ratin.siriai.toggle
 %hook SpringBoard
 - (void)applicationDidFinishLaunching:(id)application {
     %orig;
