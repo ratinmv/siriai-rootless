@@ -13,10 +13,9 @@ jobs:
     name: Compile rootless package
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Clone source
+        run: |
+          git clone --depth 1 --branch main https://github.com/ratinmv/siriai-rootless.git "$RUNNER_TEMP/siriai-rootless"
 
       - name: Install build dependencies
         run: |
@@ -39,6 +38,7 @@ jobs:
 
       - name: Build package
         run: |
+          cd "$RUNNER_TEMP/siriai-rootless"
           make clean
           make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
           test -n "$(find packages -maxdepth 1 -name '*.deb' -print -quit)"
@@ -47,6 +47,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SiriAI-rootless-deb
-          path: packages/*.deb
+          path: ${{ runner.temp }}/siriai-rootless/packages/*.deb
           if-no-files-found: error
           retention-days: 14
