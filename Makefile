@@ -18,3 +18,6 @@ $(APPLICATION_NAME)_INSTALL_PATH = /Applications
 
 include $(THEOS_MAKE_PATH)/tweak.mk
 include $(THEOS_MAKE_PATH)/application.mk
+
+SUBPROJECTS += Prefs
+include $(THEOS_MAKE_PATH)/aggregate.mk
