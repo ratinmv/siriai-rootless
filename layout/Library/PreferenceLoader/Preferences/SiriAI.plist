@@ -1,0 +1,10 @@
+{
+    entry = {
+        bundle = SiriAIPrefs;
+        cell = PSLinkCell;
+        detail = "RootListController";
+        icon = "SiriAI.png";
+        isController = 1;
+        label = "SiriAI";
+    };
+}
