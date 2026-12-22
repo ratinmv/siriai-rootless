@@ -1,23 +1,7 @@
 #import <Preferences/PSListController.h>
 #import <Preferences/PSSpecifier.h>
-#import <Preferences/PSEditTextCell.h>
 #import <UIKit/UIKit.h>
-
-@interface SiriAISecureTextCell : PSEditTextCell
-@end
-
-@implementation SiriAISecureTextCell
-- (void)layoutSubviews {
-    [super layoutSubviews];
-    for (UIView *view in self.subviews) {
-        if ([view isKindOfClass:UITextField.class]) {
-            ((UITextField *)view).secureTextEntry = YES;
-            ((UITextField *)view).autocorrectionType = UITextAutocorrectionTypeNo;
-            ((UITextField *)view).autocapitalizationType = UITextAutocapitalizationTypeNone;
-        }
-    }
-}
-@end
+#import <sys/stat.h>
 
 @interface RootListController : PSListController
 @end
@@ -51,7 +35,6 @@
     [orKey setProperty:@"OpenRouterAPIKey" forKey:@"key"];
     [orKey setProperty:@"com.ratin.siriai.shared" forKey:@"defaults"];
     [orKey setProperty:@"" forKey:@"default"];
-    [orKey setProperty:@"SiriAISecureTextCell" forKey:@"cellClass"];
     [items addObject:orKey];
 
     PSSpecifier *orModel = [PSSpecifier preferenceSpecifierNamed:@"Model ID"
@@ -72,7 +55,6 @@
     [groqKey setProperty:@"GroqAPIKey" forKey:@"key"];
     [groqKey setProperty:@"com.ratin.siriai.shared" forKey:@"defaults"];
     [groqKey setProperty:@"" forKey:@"default"];
-    [groqKey setProperty:@"SiriAISecureTextCell" forKey:@"cellClass"];
     [items addObject:groqKey];
 
     PSSpecifier *groqModel = [PSSpecifier preferenceSpecifierNamed:@"Model ID"
