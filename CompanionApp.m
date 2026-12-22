@@ -6,8 +6,16 @@
 static NSString * const kKeychainService = @"com.ratin.siriai.companion";
 static NSString * const kProviderPreference = @"SiriAIProvider";
 static NSString * const kModelPreference = @"SiriAIModel";
+static NSString * const kSharedDomain = @"com.ratin.siriai.shared";
+
+static NSUserDefaults *SharedPrefs(void) {
+    return [[NSUserDefaults alloc] initWithSuiteName:kSharedDomain];
+}
 
 static NSString *ReadAPIKey(NSString *account) {
+    NSString *prefKey = [account isEqualToString:@"groq"] ? @"GroqAPIKey" : @"OpenRouterAPIKey";
+    NSString *stored = [SharedPrefs() stringForKey:prefKey];
+    if (stored.length) return stored;
     NSDictionary *query = @{
         (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
         (__bridge id)kSecAttrService: kKeychainService,
@@ -66,8 +74,10 @@ static BOOL SaveAPIKey(NSString *key, NSString *account) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = [UIColor colorWithRed:0.035 green:0.035 blue:0.055 alpha:1.0];
-    self.provider = [[NSUserDefaults standardUserDefaults] stringForKey:kProviderPreference] ?: @"openrouter";
-    self.model = [[NSUserDefaults standardUserDefaults] stringForKey:kModelPreference] ?: @"openai/gpt-4o-mini";
+    NSUserDefaults *shared = SharedPrefs();
+    self.provider = [shared stringForKey:@"Provider"] ?: @"openrouter";
+    self.model = [shared stringForKey:[self.provider isEqualToString:@"groq"] ? @"GroqModel" : @"OpenRouterModel"]
+        ?: ([self.provider isEqualToString:@"groq"] ? @"llama-3.3-70b-versatile" : @"openai/gpt-4o-mini");
     self.speechSynthesizer = [[AVSpeechSynthesizer alloc] init];
     self.speechSynthesizer.delegate = self;
     [self buildMainInterface];
@@ -277,7 +287,8 @@ static BOOL SaveAPIKey(NSString *key, NSString *account) {
 - (void)showSettings {
     [self.keyField resignFirstResponder];
     self.settingsPanel.hidden = NO;
-    NSString *saved = [[NSUserDefaults standardUserDefaults] stringForKey:kModelPreference];
+    NSUserDefaults *shared = SharedPrefs();
+    NSString *saved = [shared stringForKey:[self.provider isEqualToString:@"groq"] ? @"GroqModel" : @"OpenRouterModel"];
     if (saved.length) self.modelField.text = saved;
     self.providerControl.selectedSegmentIndex = [self.provider isEqualToString:@"groq"] ? 1 : 0;
 }
@@ -300,15 +311,14 @@ static BOOL SaveAPIKey(NSString *key, NSString *account) {
         self.statusLabel.text = @"Enter your API key";
         return;
     }
-    if (key.length > 0 && !SaveAPIKey(key, provider)) {
-        self.statusLabel.text = @"Could not save the key securely";
-        return;
-    }
+    NSUserDefaults *shared = SharedPrefs();
+    NSString *providerKey = [provider isEqualToString:@"groq"] ? @"GroqAPIKey" : @"OpenRouterAPIKey";
+    if (key.length > 0) [shared setObject:key forKey:providerKey];
     self.provider = provider;
     self.model = model;
-    [[NSUserDefaults standardUserDefaults] setObject:provider forKey:kProviderPreference];
-    [[NSUserDefaults standardUserDefaults] setObject:model forKey:kModelPreference];
-    [[NSUserDefaults standardUserDefaults] synchronize];
+    [shared setObject:provider forKey:@"Provider"];
+    [shared setObject:model forKey:[provider isEqualToString:@"groq"] ? @"GroqModel" : @"OpenRouterModel"];
+    [shared synchronize];
     self.keyField.text = @"";
     [self hideSettings];
     self.statusLabel.text = @"Ready";
