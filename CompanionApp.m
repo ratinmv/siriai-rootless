@@ -30,24 +30,6 @@ static NSString *ReadAPIKey(NSString *account) {
     return [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
 }
 
-static BOOL SaveAPIKey(NSString *key, NSString *account) {
-    NSData *data = [key dataUsingEncoding:NSUTF8StringEncoding];
-    NSDictionary *query = @{
-        (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
-        (__bridge id)kSecAttrService: kKeychainService,
-        (__bridge id)kSecAttrAccount: account
-    };
-    OSStatus status = SecItemUpdate((__bridge CFDictionaryRef)query,
-                                    (__bridge CFDictionaryRef)@{(__bridge id)kSecValueData: data});
-    if (status == errSecItemNotFound) {
-        NSMutableDictionary *item = [query mutableCopy];
-        item[(__bridge id)kSecValueData] = data;
-        item[(__bridge id)kSecAttrAccessible] = (__bridge id)kSecAttrAccessibleWhenUnlockedThisDeviceOnly;
-        status = SecItemAdd((__bridge CFDictionaryRef)item, NULL);
-    }
-    return status == errSecSuccess;
-}
-
 @interface SiriAIVoiceViewController : UIViewController <AVSpeechSynthesizerDelegate, UITextFieldDelegate>
 @property(nonatomic,strong) UIView *orb;
 @property(nonatomic,strong) UILabel *statusLabel;
