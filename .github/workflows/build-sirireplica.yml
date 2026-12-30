@@ -1,0 +1,43 @@
+name: Build SiriReplica rootless package
+
+on:
+  push:
+    branches: [sirireplica]
+    paths:
+      - 'SiriReplica/**'
+      - '.github/workflows/build-sirireplica.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compile SiriReplica for rootless iOS
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the exact triggering commit
+        uses: actions/checkout@v4
+
+      - name: Install Theos and iOS SDK
+        uses: Randomblock1/theos-action@v1
+        with:
+          theos-src: 'https://github.com/theos/theos'
+          theos-sdks: 'https://github.com/theos/sdks'
+          theos-sdks-branch: 'master'
+
+      - name: Build tweak package
+        run: |
+          make -C SiriReplica clean
+          make -C SiriReplica package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          PACKAGE="$(find SiriReplica/packages -maxdepth 1 -type f -name '*.deb' -print -quit)"
+          test -n "$PACKAGE"
+          dpkg-deb --info "$PACKAGE"
+
+      - name: Upload Debian package
+        uses: actions/upload-artifact@v4
+        with:
+          name: SiriReplica-rootless-deb
+          path: SiriReplica/packages/*.deb
+          if-no-files-found: error
+          retention-days: 14
