@@ -16,8 +16,10 @@ jobs:
     name: Compile SiriReplica for rootless iOS
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out the exact triggering commit
+      - name: Check out the SiriReplica branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
 
       - name: Install Theos and iOS SDK
         uses: Randomblock1/theos-action@v1
