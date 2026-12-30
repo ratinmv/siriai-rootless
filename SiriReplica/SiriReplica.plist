@@ -1,0 +1,10 @@
+{
+    Filter = {
+        Bundles = (
+            "com.apple.SiriViewService",
+            "com.apple.springboard",
+            "com.apple.siri.SystemUI",
+            "com.apple.SiriUI"
+        );
+    };
+}
