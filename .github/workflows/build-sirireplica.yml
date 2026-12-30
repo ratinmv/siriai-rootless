@@ -4,7 +4,11 @@ on:
   push:
     branches: [sirireplica]
     paths:
-      - 'SiriReplica/**'
+      - 'SiriReplica/Makefile'
+      - 'SiriReplica/Tweak.x'
+      - 'SiriReplica/SiriReplica.plist'
+      - 'SiriReplica/control'
+      - 'SiriReplica/Resources/**'
       - '.github/workflows/build-sirireplica.yml'
   workflow_dispatch:
 
