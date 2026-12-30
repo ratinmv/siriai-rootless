@@ -1,0 +1,9 @@
+Package: com.ratin.sirireplica
+Name: SiriReplica
+Version: 0.1.0
+Architecture: iphoneos-arm64
+Description: Experimental Gemini-powered Siri interface replacement with animated edge lighting for rootless jailbreaks.
+Maintainer: Ratin
+Author: Ratin
+Section: Tweaks
+Depends: firmware (>= 15.0), mobilesubstrate
