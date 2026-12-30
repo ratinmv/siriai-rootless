@@ -16,10 +16,15 @@ jobs:
     name: Compile SiriReplica for rootless iOS
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out the SiriReplica branch
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
+      - name: Initialize a SHA-256 Git checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          BASIC_AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraheader="AUTHORIZATION: basic ${BASIC_AUTH}" fetch --no-tags --depth=1 origin refs/heads/sirireplica
+          git checkout -B sirireplica FETCH_HEAD
 
       - name: Install Theos and iOS SDK
         uses: Randomblock1/theos-action@v1
