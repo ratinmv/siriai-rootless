@@ -31,7 +31,7 @@ The package appears in `SiriReplica/packages/`.
 
 ## GitHub Actions
 
-The workflow at `.github/workflows/build-sirireplica.yml` builds the project on a Linux runner and uploads the rootless `.deb` as `SiriReplica-rootless-deb`. It checks out the commit that triggered the workflow rather than cloning the default branch.
+The workflow at `.github/workflows/build-sirireplica.yml` builds the project on Ubuntu 24.04 and uploads the rootless `.deb` as `SiriReplica-rootless-deb`. This repository uses SHA-256 Git object IDs, so CI creates a SHA-256-compatible checkout before fetching the `sirireplica` branch; the normal SHA-1 checkout action cannot read this repository.
 
 ## Reference
 
