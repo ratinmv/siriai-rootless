@@ -16,22 +16,23 @@ jobs:
     name: Compile 27setin rootless package
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout 27setin branch
-        uses: actions/checkout@v4
-        with:
-          ref: 27setin
-          fetch-depth: 0
-
-      - name: Verify checked-out branch
+      # This repository uses SHA-256 Git object IDs. actions/checkout initializes
+      # SHA-1 repositories by default, so initialize the correct object format.
+      - name: Checkout SHA-256 repository
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(git branch --show-current)" = "27setin"
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags origin "refs/heads/27setin"
+          git checkout --detach FETCH_HEAD
           test -f 27setin/Makefile
           test -f 27setin/Prefs/Makefile
 
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang xz-utils dpkg-dev fakeroot perl python3 curl
+          sudo apt-get install -y build-essential clang xz-utils dpkg-dev fakeroot perl python3 curl git
 
       - name: Install ldid
         run: |
@@ -39,7 +40,6 @@ jobs:
             https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_linux_x86_64 \
             --output /usr/local/bin/ldid
           sudo chmod +x /usr/local/bin/ldid
-          ldid -h >/dev/null 2>&1 || true
 
       - name: Install Theos
         run: |
@@ -51,7 +51,6 @@ jobs:
           mkdir -p "$HOME/theos/toolchain"
           curl --fail --location --retry 3 https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz --output "$RUNNER_TEMP/iOSToolchain-x86_64.tar.xz"
           tar -xJf "$RUNNER_TEMP/iOSToolchain-x86_64.tar.xz" -C "$HOME/theos/toolchain/"
-          find "$HOME/theos/toolchain" -type f -name clang -perm -111 -print
           test -x "$HOME/theos/toolchain/linux/iphone/bin/clang"
 
       - name: Install iOS SDK
@@ -64,7 +63,10 @@ jobs:
           test -d "$HOME/theos/sdks/iPhoneOS16.5.sdk"
 
       - name: Build 27setin package
+        env:
+          THEOS: ${{ github.workspace }}/../theos
         run: |
+          export THEOS="$HOME/theos"
           cd 27setin
           make clean
           make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
