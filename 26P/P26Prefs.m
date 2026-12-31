@@ -2,6 +2,9 @@
 #import <Preferences/PSListController.h>
 #import <spawn.h>
 #import <signal.h>
+#import <CoreFoundation/CoreFoundation.h>
+
+extern char **environ;
 
 @interface P26RootListController : PSListController
 @end
