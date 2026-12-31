@@ -1,9 +1,9 @@
 Package: com.ratin.27setin
 Name: 27setin
-Version: 0.1.0
+Version: 0.2.0
 Architecture: iphoneos-arm64
-Description: iOS 27-inspired Liquid Glass and tinted appearance for the native iOS Settings app (rootless).
+Description: iOS 27-inspired Settings hierarchy, native Settings integration, and Liquid Glass appearance for rootless iOS 15+.
 Maintainer: Ratin
 Author: Ratin
 Section: Tweaks
-Depends: mobilesubstrate (>= 0.9.5000)
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader
