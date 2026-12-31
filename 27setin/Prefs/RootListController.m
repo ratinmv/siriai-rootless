@@ -21,7 +21,7 @@
     NSMutableArray *items = [NSMutableArray array];
     PSSpecifier *intro = [PSSpecifier preferenceSpecifierNamed:@"27setin"
         target:nil set:nil get:nil detail:nil cell:PSGroupCell edit:nil];
-    [intro setProperty:@"iOS 27-inspired Settings experience. Native iOS settings remain available; controls that require newer iOS versions are identified on their pages." forKey:@"footerText"];
+    [intro setProperty:@"iOS 27-inspired Settings experience inside Apple's Settings app. Existing Apple settings remain available." forKey:@"footerText"];
     [items addObject:intro];
 
     for (NSString *name in names) {
@@ -31,6 +31,12 @@
         [row setProperty:@"Setin27Prefs" forKey:@"bundle"];
         [items addObject:row];
     }
+
+    PSSpecifier *compat = [PSSpecifier preferenceSpecifierNamed:@"Compatibility & Device Info"
+        target:nil set:nil get:nil detail:@"CompatibilityController" cell:PSLinkCell edit:nil];
+    [compat setProperty:@"Setin27Prefs" forKey:@"bundle"];
+    [items addObject:compat];
+
     _specifiers = [items copy];
     return _specifiers;
 }
