@@ -1,0 +1,13 @@
+TARGET := iphone:clang:latest:14.0
+ARCHS = arm64 arm64e
+THEOS_PACKAGE_SCHEME = rootless
+INSTALL_TARGET_PROCESSES = Preferences
+
+include $(THEOS)/makefiles/common.mk
+
+TWEAK_NAME = Setin27
+Setin27_FILES = SettingsTweak.x
+Setin27_CFLAGS = -fobjc-arc
+Setin27_FRAMEWORKS = UIKit Foundation
+
+include $(THEOS_MAKE_PATH)/tweak.mk
