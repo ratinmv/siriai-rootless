@@ -1,0 +1,13 @@
+{
+    Filter = {
+        Bundles = (
+            "com.apple.springboard",
+            "com.apple.Preferences",
+            "com.apple.mobilesafari",
+            "com.apple.MobileSMS",
+            "com.apple.mobilephone",
+            "com.apple.mobileslideshow",
+            "com.apple.Music"
+        );
+    };
+}
