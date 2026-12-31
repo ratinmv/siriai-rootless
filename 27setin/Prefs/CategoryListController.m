@@ -66,6 +66,11 @@ static NSDictionary *Setin27Pages(void) {
     [rows addObject:group];
 
     if ([category isEqualToString:@"Appearance"]) {
+        PSSpecifier *systemWide = [PSSpecifier preferenceSpecifierNamed:@"Apply appearance system-wide" target:self set:@selector(setSwitch:specifier:) get:@selector(readSwitch:) detail:nil cell:PSSwitchCell edit:nil];
+        [systemWide setProperty:@"systemWideEnabled" forKey:@"key"];
+        [systemWide setProperty:@YES forKey:@"default"];
+        [rows addObject:systemWide];
+
         PSSpecifier *glass = [PSSpecifier preferenceSpecifierNamed:@"Liquid Glass effect" target:self set:@selector(setSwitch:specifier:) get:@selector(readSwitch:) detail:nil cell:PSSwitchCell edit:nil];
         [glass setProperty:@"glassEnabled" forKey:@"key"];
         [glass setProperty:@YES forKey:@"default"];
@@ -80,6 +85,14 @@ static NSDictionary *Setin27Pages(void) {
         [dark setProperty:@"darkAppearance" forKey:@"key"];
         [dark setProperty:@NO forKey:@"default"];
         [rows addObject:dark];
+
+        PSSpecifier *intensity = [PSSpecifier preferenceSpecifierNamed:@"Liquid Glass intensity" target:self set:@selector(setSlider:specifier:) get:@selector(readSlider:) detail:nil cell:PSSliderCell edit:nil];
+        [intensity setProperty:@"glassIntensity" forKey:@"key"];
+        [intensity setProperty:@65.0 forKey:@"default"];
+        [intensity setProperty:@0.0 forKey:@"min"];
+        [intensity setProperty:@100.0 forKey:@"max"];
+        [intensity setProperty:@"Controls UIKit blur material thickness in apps that use UIBlurEffect. This is not Apple's native Liquid Glass engine." forKey:@"footerText"];
+        [rows addObject:intensity];
     }
 
     for (NSString *entry in entries) {
@@ -102,6 +115,22 @@ static NSDictionary *Setin27Pages(void) {
     NSString *path = @"/var/mobile/Library/Preferences/com.ratin.27setin.plist";
     NSMutableDictionary *prefs = [NSMutableDictionary dictionaryWithContentsOfFile:path] ?: [NSMutableDictionary dictionary];
     prefs[key] = @([value boolValue]);
+    [prefs writeToFile:path atomically:YES];
+    CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), (__bridge CFStringRef)kChanged, NULL, NULL, YES);
+}
+
+- (id)readSlider:(PSSpecifier *)specifier {
+    NSString *key = [specifier propertyForKey:@"key"];
+    NSDictionary *prefs = [NSDictionary dictionaryWithContentsOfFile:@"/var/mobile/Library/Preferences/com.ratin.27setin.plist"];
+    id value = prefs[key];
+    return value ?: [specifier propertyForKey:@"default"] ?: @65.0;
+}
+
+- (void)setSlider:(id)value specifier:(PSSpecifier *)specifier {
+    NSString *key = [specifier propertyForKey:@"key"];
+    NSString *path = @"/var/mobile/Library/Preferences/com.ratin.27setin.plist";
+    NSMutableDictionary *prefs = [NSMutableDictionary dictionaryWithContentsOfFile:path] ?: [NSMutableDictionary dictionary];
+    prefs[key] = @([value floatValue]);
     [prefs writeToFile:path atomically:YES];
     CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), (__bridge CFStringRef)kChanged, NULL, NULL, YES);
 }
