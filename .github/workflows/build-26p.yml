@@ -9,8 +9,6 @@ on:
       - '.github/workflows/build-26p.yml'
   workflow_dispatch:
 
-# Keep exactly one active 26P build for this branch. A newer push cancels
-# the older in-progress build instead of spawning a queue of duplicate runs.
 concurrency:
   group: 26p-${{ github.ref }}
   cancel-in-progress: true
@@ -56,16 +54,28 @@ jobs:
           python3 - <<'PY'
           import plistlib
           from pathlib import Path
-          for name in (
+          files = (
               "26P/Settings.bundle/Root.plist",
               "26P/Settings.bundle/Info.plist",
               "26P/Info.plist",
               "26P/Root.plist",
               "26P/layout/Library/PreferenceLoader/Preferences/26P.plist",
-          ):
+          )
+          parsed = {}
+          for name in files:
               with Path(name).open("rb") as stream:
-                  plistlib.load(stream)
+                  parsed[name] = plistlib.load(stream)
               print(f"Valid plist: {name}")
+          specifiers = parsed["26P/Root.plist"]
+          assert isinstance(specifiers, list) and len(specifiers) >= 10, "Preference Root.plist must be a non-empty specifier array"
+          assert any(item.get("key") == "Enabled" for item in specifiers if isinstance(item, dict)), "Master switch missing"
+          info = parsed["26P/Info.plist"]
+          assert info.get("CFBundleExecutable") == "TwentySixPortPrefs", "Preference bundle executable mismatch"
+          assert info.get("NSPrincipalClass") == "P26RootListController", "Preference bundle principal class mismatch"
+          registration = parsed["26P/layout/Library/PreferenceLoader/Preferences/26P.plist"]
+          entry = registration.get("entry", {})
+          assert entry.get("bundle") == "TwentySixPortPrefs" and entry.get("detail") == "P26RootListController", "PreferenceLoader registration mismatch"
+          print(f"Validated {len(specifiers)} preference specifiers and bundle registration.")
           PY
 
       - name: Build package
@@ -82,6 +92,13 @@ jobs:
           test -d "$RUNNER_TEMP/26p-package-check/var/jb/Library/MobileSubstrate/DynamicLibraries" || test -d "$RUNNER_TEMP/26p-package-check/Library/MobileSubstrate/DynamicLibraries"
           test -s "$RUNNER_TEMP/26p-package-check/var/jb/Library/PreferenceBundles/TwentySixPortPrefs.bundle/Info.plist"
           test -s "$RUNNER_TEMP/26p-package-check/var/jb/Library/PreferenceBundles/TwentySixPortPrefs.bundle/Root.plist"
+          python3 - "$RUNNER_TEMP/26p-package-check/var/jb/Library/PreferenceBundles/TwentySixPortPrefs.bundle/Root.plist" <<'PY'
+          import plistlib, sys
+          with open(sys.argv[1], "rb") as stream:
+              root = plistlib.load(stream)
+          assert isinstance(root, list) and len(root) >= 10, "Packaged Root.plist is not a valid specifier array"
+          print(f"Packaged preference list verified: {len(root)} specifiers")
+          PY
           echo "PACKAGE=$PACKAGE" >> "$GITHUB_ENV"
 
       - name: Upload verified Debian package
