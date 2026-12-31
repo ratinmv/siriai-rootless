@@ -1,29 +1,30 @@
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
-
-// 26P uses live UIKit blur and composited layers. It does not ship screenshots
-// or static UI images. iOS 26's private system implementation is not available
-// on iOS 15, so this is a compatibility material, not Apple's native API.
+#import <CoreFoundation/CoreFoundation.h>
 
 static const void *P26MaterialKey = &P26MaterialKey;
+static NSString * const P26PrefsDomain = @"com.ratin.ios26port";
+
+static BOOL P26Pref(NSString *key, BOOL fallback) {
+    CFPropertyListRef value = CFPreferencesCopyAppValue((__bridge CFStringRef)key, (__bridge CFStringRef)P26PrefsDomain);
+    if (!value) return fallback;
+    BOOL result = CFGetTypeID(value) == CFBooleanGetTypeID() ? CFBooleanGetValue((CFBooleanRef)value) : [(__bridge id)value boolValue];
+    CFRelease(value);
+    return result;
+}
 
 static BOOL P26EnabledForBundle(void) {
     NSString *bundle = NSBundle.mainBundle.bundleIdentifier ?: @"";
-    static NSSet *allowed;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        allowed = [NSSet setWithArray:@[
-            @"com.apple.springboard",
-            @"com.apple.Preferences",
-            @"com.apple.mobilesafari",
-            @"com.apple.MobileSMS",
-            @"com.apple.mobilephone",
-            @"com.apple.mobileslideshow",
-            @"com.apple.Music"
-        ]];
-    });
-    return [allowed containsObject:bundle];
+    if (!P26Pref(@"Enabled", YES)) return NO;
+    if ([bundle isEqualToString:@"com.apple.springboard"]) return P26Pref(@"SpringBoard", YES);
+    if ([bundle isEqualToString:@"com.apple.Preferences"]) return P26Pref(@"Settings", YES);
+    if ([bundle isEqualToString:@"com.apple.mobilesafari"]) return P26Pref(@"Safari", YES);
+    if ([bundle isEqualToString:@"com.apple.MobileSMS"]) return P26Pref(@"Messages", YES);
+    if ([bundle isEqualToString:@"com.apple.mobilephone"]) return P26Pref(@"Phone", YES);
+    if ([bundle isEqualToString:@"com.apple.mobileslideshow"]) return P26Pref(@"Photos", YES);
+    if ([bundle isEqualToString:@"com.apple.Music"]) return P26Pref(@"Music", YES);
+    return NO;
 }
 
 static void P26ApplyMaterial(UIView *bar, CGFloat radius) {
@@ -68,10 +69,15 @@ static void P26ApplyMaterial(UIView *bar, CGFloat radius) {
     material.layer.cornerRadius = radius;
     material.frame = bar.bounds;
     CAGradientLayer *rim = objc_getAssociatedObject(material, @selector(layoutSubviews));
-    rim.frame = material.bounds;
-    CAShapeLayer *mask = (CAShapeLayer *)rim.mask;
-    mask.path = [UIBezierPath bezierPathWithRoundedRect:CGRectInset(material.bounds, 0.5, 0.5)
-                                           cornerRadius:radius].CGPath;
+    if (P26Pref(@"EdgeHighlight", YES)) {
+        rim.hidden = NO;
+        rim.frame = material.bounds;
+        CAShapeLayer *mask = (CAShapeLayer *)rim.mask;
+        mask.path = [UIBezierPath bezierPathWithRoundedRect:CGRectInset(material.bounds, 0.5, 0.5)
+                                               cornerRadius:radius].CGPath;
+    } else {
+        rim.hidden = YES;
+    }
     [bar sendSubviewToBack:material];
 }
 
@@ -79,14 +85,14 @@ static void P26ApplyMaterial(UIView *bar, CGFloat radius) {
 %hook UINavigationBar
 - (void)layoutSubviews {
     %orig;
-    P26ApplyMaterial(self, 18.0);
+    if (P26Pref(@"GlassBars", YES)) P26ApplyMaterial(self, 18.0);
 }
 %end
 
 %hook UITabBar
 - (void)layoutSubviews {
     %orig;
-    P26ApplyMaterial(self, 22.0);
+    if (P26Pref(@"GlassBars", YES)) P26ApplyMaterial(self, 22.0);
 }
 %end
 %end
