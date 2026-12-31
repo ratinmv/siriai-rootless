@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>com.ratin.ios26port.preferences</string>
+  <key>CFBundleName</key><string>TwentySixPortPrefs</string>
+  <key>CFBundleDisplayName</key><string>26P</string>
+  <key>CFBundlePackageType</key><string>BNDL</string>
+  <key>CFBundleExecutable</key><string>TwentySixPortPrefs</string>
+  <key>CFBundleVersion</key><string>0.3.1</string>
+  <key>CFBundleShortVersionString</key><string>0.3.1</string>
+  <key>NSPrincipalClass</key><string>P26RootListController</string>
+</dict>
+</plist>
