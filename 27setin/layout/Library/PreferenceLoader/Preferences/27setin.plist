@@ -1,0 +1,9 @@
+{
+    entry = {
+        bundle = Setin27Prefs;
+        cell = PSLinkCell;
+        detail = "RootListController";
+        isController = 1;
+        label = "27setin";
+    };
+}
