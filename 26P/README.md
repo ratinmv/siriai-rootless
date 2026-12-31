@@ -1,23 +1,27 @@
-# 26P — iOS 26 Interface Port
+# 26P — iOS 26 Feature Port
 
-26P is a separate rootless Theos project for exploring an iOS 26-inspired interface layer on iOS 15+.
+26P is an experimental rootless tweak project that ports selected iOS 26-inspired behaviours to iOS 15+ using APIs available on the older operating system.
 
-## What this first port actually does
+## Included in this build
 
-- Uses live `UIVisualEffectView` blur, not screenshots or static mockups.
-- Adds a subtle composited highlight rim to standard UIKit navigation and tab bars.
-- Hooks only standard `UINavigationBar` and `UITabBar` layout on a small allow-list of Apple apps.
-- Keeps the original app content and controls interactive.
+- Live UIKit blur material on navigation and tab bars (not static screenshots).
+- Optional glass edge highlight.
+- Per-app switches for SpringBoard, Settings, Safari, Messages, Phone, Photos, and Music.
+- A master enable switch.
+- A Settings pane registered with PreferenceLoader.
+- A confirmation-protected Respring action.
 
-## Important compatibility boundary
+## Settings
 
-Apple's native Liquid Glass implementation and iOS 26 system frameworks are not available to an iOS 15 process. This project therefore uses public UIKit/Core Animation APIs available on older iOS releases to create a live, background-reactive material. It is not Apple's exact renderer and cannot turn iOS 15 into iOS 26.
+Open Settings and find **26P**. Toggle features and app support, then use **Respring** to restart SpringBoard. Respring restarts the Home Screen process; it is not a full device reboot.
 
-This initial release does **not** replace SpringBoard, the Lock Screen, Home Screen, Control Center, Notification Center, widgets, app icons, Dynamic Island, or system intelligence. Those are separate OS subsystems and require independent, version-specific work. No feature is described as implemented until it has code and device testing.
+## Compatibility limits
+
+This is not a complete iOS 26 conversion. Apple's native Liquid Glass renderer, iOS 26-only frameworks, private system services, and hardware-dependent features are not available on iOS 15. Home Screen redesign, Lock Screen, Control Center, notifications, widgets, app switcher, and other system subsystems need separate implementations and device-specific testing. Do not assume a feature is supported merely because a setting exists.
 
 ## Build
 
-Run the GitHub Actions workflow **Build 26P rootless package** or build locally with Theos:
+Run **Build 26P rootless package** in GitHub Actions or build locally:
 
 ```sh
 make clean
@@ -26,12 +30,6 @@ make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
 
 Target: rootless iOS 15.0+, arm64/arm64e.
 
-## Testing
+## Safety and testing
 
-A successful CI compile verifies compilation and package structure only. Runtime testing is still required on each supported iOS version and device. Install only on a test device with a current backup; a system UI tweak can cause SpringBoard or app instability.
-
-## Design references
-
-- [Apple: Liquid Glass overview](https://developer.apple.com/documentation/technologyoverviews/liquid-glass)
-- [Apple: Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)
-- [Apple Human Interface Guidelines: Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
+A successful CI build verifies compilation and package structure only. Runtime testing is still required on each iOS version and device. Install only on a test device with a current backup. System UI tweaks can make SpringBoard or Settings unstable.
