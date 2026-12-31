@@ -50,6 +50,8 @@ jobs:
           test -s 26P/control
           test -s 26P/Settings.bundle/Root.plist
           test -s 26P/Settings.bundle/Info.plist
+          test -s 26P/PrefsInfo.plist
+          test -s 26P/Root.plist
           test -s 26P/layout/Library/PreferenceLoader/Preferences/26P.plist
           python3 - <<'PY'
           import plistlib
@@ -57,6 +59,8 @@ jobs:
           for name in (
               "26P/Settings.bundle/Root.plist",
               "26P/Settings.bundle/Info.plist",
+              "26P/PrefsInfo.plist",
+              "26P/Root.plist",
               "26P/layout/Library/PreferenceLoader/Preferences/26P.plist",
           ):
               with Path(name).open("rb") as stream:
@@ -76,6 +80,8 @@ jobs:
           dpkg-deb --field "$PACKAGE" Package Version Architecture
           dpkg-deb --extract "$PACKAGE" "$RUNNER_TEMP/26p-package-check"
           test -d "$RUNNER_TEMP/26p-package-check/var/jb/Library/MobileSubstrate/DynamicLibraries" || test -d "$RUNNER_TEMP/26p-package-check/Library/MobileSubstrate/DynamicLibraries"
+          test -s "$RUNNER_TEMP/26p-package-check/var/jb/Library/PreferenceBundles/TwentySixPortPrefs.bundle/Info.plist"
+          test -s "$RUNNER_TEMP/26p-package-check/var/jb/Library/PreferenceBundles/TwentySixPortPrefs.bundle/Root.plist"
           echo "PACKAGE=$PACKAGE" >> "$GITHUB_ENV"
 
       - name: Upload verified Debian package
