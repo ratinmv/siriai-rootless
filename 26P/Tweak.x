@@ -137,12 +137,12 @@ static void P26RefreshNotification(CFNotificationCenterRef center, void *observe
 - (void)layoutSubviews {
     %orig;
     if (P26BundleEnabled() && P26Pref(@"HomeIconPolish", YES)) {
-        self.layer.shadowColor = [UIColor colorWithWhite:0 alpha:0.22].CGColor;
-        self.layer.shadowOpacity = 0.22;
-        self.layer.shadowRadius = 5.0;
-        self.layer.shadowOffset = CGSizeMake(0, 2);
+        ((UIView *)self).layer.shadowColor = [UIColor colorWithWhite:0 alpha:0.22].CGColor;
+        ((UIView *)self).layer.shadowOpacity = 0.22;
+        ((UIView *)self).layer.shadowRadius = 5.0;
+        ((UIView *)self).layer.shadowOffset = CGSizeMake(0, 2);
     } else {
-        self.layer.shadowOpacity = 0;
+        ((UIView *)self).layer.shadowOpacity = 0;
     }
 }
 %end
