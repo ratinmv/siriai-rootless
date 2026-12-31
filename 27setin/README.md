@@ -1,30 +1,33 @@
 # 27setin
 
-A rootless jailbreak tweak that applies an iOS 27-inspired appearance to the **existing Apple Settings app** on iOS 15.8 and later.
+A rootless jailbreak tweak that extends the existing Apple Settings app with an iOS 27-inspired hierarchy and appearance. It does not install a second Settings application.
 
-## Current implementation
+## Included in version 0.2.0
 
-- Injects only into `com.apple.Preferences`.
-- Keeps Apple's Settings app, native navigation controllers, preference panes, and system actions.
-- Applies a dynamic blue/indigo tint by default.
-- Adds a UIKit translucent material layer behind native preference tables by default.
-- Uses UIKit material APIs available on iOS 15.
+- PreferenceLoader entry named 27setin, visible inside the native Settings app.
+- A custom category page for every top-level section in the supplied iOS 27 outline.
+- Subpage lists for Apple Account, General, Accessibility, Appearance, Siri, Camera, Privacy & Security, Apps, and the other requested categories.
+- Working 27setin appearance preferences: Liquid Glass material, tinted Settings, and a dark appearance override.
+- Preferences are saved in /var/mobile/Library/Preferences/com.ratin.27setin.plist.
+- The tweak injects only into com.apple.Preferences.
+- Existing Apple Settings controllers and system-owned preference panes are not replaced.
 
 ## Build
 
-This directory is a standalone Theos tweak project:
+From this directory, run:
 
-```sh
-cd 27setin
-make package
-```
+    make package
 
-Theos must be configured for a rootless jailbreak toolchain.
+The build requires Theos, a rootless iOS toolchain, and an iOS SDK. The GitHub Actions workflow .github/workflows/build-27setin.yml builds the package and uploads a Debian artifact.
 
-## Compatibility and scope
+## Compatibility
 
-This is an initial visual compatibility layer, not a complete recreation of every future iOS 27 Settings feature. Existing settings remain functional because the tweak decorates Apple's native controllers rather than replacing them.
+The category hierarchy is a visual/navigation framework. Its descriptive rows do not pretend to change system settings. Existing settings remain controlled by Apple's native iOS 15 preference panes.
 
-A setting is only fully functional when the installed iOS version, device hardware, and Apple's underlying service support it. iOS 27-only APIs, newer hardware features, and unavailable Apple services cannot be made real on iOS 15 by drawing a matching screen. Such entries must not be shown as working controls.
+The three 27setin appearance switches are real tweak preferences. Other rows are informational placeholders until connected to a verified iOS 15-compatible preference domain, public API, or native Settings pane.
 
-The uploaded screenshots are the visual direction: compact native Settings rows, familiar Apple navigation, clean grouped panels, and light/dark appearance. Further work should add panes incrementally and bind each control to a verified iOS 15-compatible system preference or API.
+Features requiring iOS versions newer than 15, newer hardware, Apple Intelligence services, or unavailable private entitlements cannot be made functional on iOS 15 by reproducing their screens. Examples include newer Siri/Apple Intelligence functions, Visual Intelligence, newer camera hardware controls, and future-only privacy services.
+
+## Safety and stability
+
+The tweak avoids replacing the Settings application, changing passcodes, modifying account credentials, or silently changing privacy permissions. Unsupported settings are not represented as working controls. Test on a device with a recovery path before installing any jailbreak package.
