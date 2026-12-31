@@ -42,6 +42,14 @@ static void Setin27ApplyWindow(UIWindow *window) {
     window.tintColor = Setin27Bool(@"tintEnabled", YES) ? Setin27TintColor() : nil;
 }
 
+static void Setin27PreferencesChanged(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        for (UIWindow *window in UIApplication.sharedApplication.windows) {
+            Setin27ApplyWindow(window);
+        }
+    });
+}
+
 %group Setin27SystemWide
 %hook UIWindow
 - (void)makeKeyAndVisible {
@@ -91,13 +99,7 @@ static void Setin27ApplyWindow(UIWindow *window) {
         %init(Setin27SystemWide);
         CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
             NULL,
-            ^(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    for (UIWindow *window in UIApplication.sharedApplication.windows) {
-                        Setin27ApplyWindow(window);
-                    }
-                });
-            },
+            Setin27PreferencesChanged,
             (__bridge CFStringRef)kChanged,
             NULL,
             CFNotificationSuspensionBehaviorCoalesce);
