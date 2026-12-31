@@ -51,9 +51,18 @@ jobs:
           test -s 26P/Settings.bundle/Root.plist
           test -s 26P/Settings.bundle/Info.plist
           test -s 26P/layout/Library/PreferenceLoader/Preferences/26P.plist
-          plutil -lint 26P/Settings.bundle/Root.plist
-          plutil -lint 26P/Settings.bundle/Info.plist
-          plutil -lint 26P/layout/Library/PreferenceLoader/Preferences/26P.plist
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          for name in (
+              "26P/Settings.bundle/Root.plist",
+              "26P/Settings.bundle/Info.plist",
+              "26P/layout/Library/PreferenceLoader/Preferences/26P.plist",
+          ):
+              with Path(name).open("rb") as stream:
+                  plistlib.load(stream)
+              print(f"Valid plist: {name}")
+          PY
 
       - name: Build package
         run: |
