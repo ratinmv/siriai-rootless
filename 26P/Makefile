@@ -10,4 +10,12 @@ TwentySixPort_FILES = Tweak.x
 TwentySixPort_CFLAGS = -fobjc-arc -Wno-deprecated-declarations
 TwentySixPort_FRAMEWORKS = UIKit Foundation QuartzCore
 
+BUNDLE_NAME = TwentySixPortPrefs
+TwentySixPortPrefs_FILES = P26Prefs.m
+TwentySixPortPrefs_CFLAGS = -fobjc-arc
+TwentySixPortPrefs_FRAMEWORKS = UIKit Foundation
+TwentySixPortPrefs_PRIVATE_FRAMEWORKS = Preferences
+TwentySixPortPrefs_INSTALL_PATH = /Library/PreferenceBundles
+
 include $(THEOS_MAKE_PATH)/tweak.mk
+include $(THEOS_MAKE_PATH)/bundle.mk
