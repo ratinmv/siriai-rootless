@@ -1,4 +1,4 @@
-# 26P — iOS 26-style Feature Port
+# 26P — iOS 26-style Feature Port (build revision)
 
 26P is a rootless jailbreak tweak for iOS 15+ that recreates selected modern iOS visual behaviours with UIKit APIs available on older releases. It is an actual runtime tweak, not a screenshot or static mockup.
 
