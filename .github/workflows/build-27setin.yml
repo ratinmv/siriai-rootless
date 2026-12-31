@@ -1,0 +1,67 @@
+name: Build 27setin Rootless DEB
+
+on:
+  push:
+    branches: [27setin]
+    paths:
+      - "27setin/**"
+      - ".github/workflows/build-27setin.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compile 27setin rootless package
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang xz-utils dpkg-dev fakeroot perl python3 curl
+
+      - name: Install ldid
+        run: |
+          sudo curl --fail --location --retry 3 \
+            https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_linux_x86_64 \
+            --output /usr/local/bin/ldid
+          sudo chmod +x /usr/local/bin/ldid
+
+      - name: Install Theos
+        run: |
+          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+
+      - name: Install iOS toolchain
+        run: |
+          curl --fail --location --retry 3 https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz --output "$RUNNER_TEMP/iOSToolchain-x86_64.tar.xz"
+          tar -xJf "$RUNNER_TEMP/iOSToolchain-x86_64.tar.xz" -C "$HOME/theos/toolchain/"
+          test -x "$HOME/theos/toolchain/linux/iphone/bin/clang"
+
+      - name: Install iOS SDK
+        run: |
+          mkdir -p "$HOME/theos/sdks"
+          curl --fail --location --retry 3 \
+            https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz \
+            --output "$RUNNER_TEMP/iPhoneOS16.5.sdk.tar.xz"
+          tar -xJf "$RUNNER_TEMP/iPhoneOS16.5.sdk.tar.xz" -C "$HOME/theos/sdks"
+          test -d "$HOME/theos/sdks/iPhoneOS16.5.sdk"
+
+      - name: Build 27setin package
+        run: |
+          cd 27setin
+          make clean
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          test -n "$(find packages -maxdepth 1 -name '*.deb' -print -quit)"
+
+      - name: Upload Debian package
+        uses: actions/upload-artifact@v4
+        with:
+          name: 27setin-rootless-deb
+          path: 27setin/packages/*.deb
+          if-no-files-found: error
+          retention-days: 14
