@@ -28,7 +28,7 @@
         PSSpecifier *row = [PSSpecifier preferenceSpecifierNamed:name
             target:nil set:nil get:nil detail:@"CategoryListController" cell:PSLinkCell edit:nil];
         [row setProperty:name forKey:@"category"];
-        [row setProperty:@"com.ratin.27setin.preferences" forKey:@"bundle"];
+        [row setProperty:@"Setin27Prefs" forKey:@"bundle"];
         [items addObject:row];
     }
     _specifiers = [items copy];
