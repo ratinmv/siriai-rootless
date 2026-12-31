@@ -1,25 +1,33 @@
-name: Build 26P rootless package
+name: 26P — Build and verify rootless package
 
 on:
   push:
-    branches: [26P]
+    branches:
+      - 26P
     paths:
       - '26P/**'
       - '.github/workflows/build-26p.yml'
   workflow_dispatch:
 
+# Keep exactly one active 26P build for this branch. A newer push cancels
+# the older in-progress build instead of spawning a queue of duplicate runs.
+concurrency:
+  group: 26p-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
-  build:
-    name: Compile 26P for rootless iOS
+  build-and-verify:
+    name: Build and verify 26P (rootless iOS 15+)
     runs-on: ubuntu-24.04
     steps:
       - name: Initialize SHA-256 Git checkout
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           git init --object-format=sha256 .
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           BASIC_AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
@@ -33,19 +41,38 @@ jobs:
           theos-sdks: 'https://github.com/theos/sdks'
           theos-sdks-branch: 'master'
 
-      - name: Build tweak package
+      - name: Validate source and preference plists
         run: |
+          set -euo pipefail
+          test -s 26P/Makefile
+          test -s 26P/Tweak.x
+          test -s 26P/P26Prefs.m
+          test -s 26P/control
+          test -s 26P/Settings.bundle/Root.plist
+          test -s 26P/Settings.bundle/Info.plist
+          test -s 26P/layout/Library/PreferenceLoader/Preferences/26P.plist
+          plutil -lint 26P/Settings.bundle/Root.plist
+          plutil -lint 26P/Settings.bundle/Info.plist
+          plutil -lint 26P/layout/Library/PreferenceLoader/Preferences/26P.plist
+
+      - name: Build package
+        run: |
+          set -euo pipefail
           make -C 26P clean
           make -C 26P package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
           PACKAGE="$(find 26P/packages -maxdepth 1 -type f -name '*.deb' -print -quit)"
           test -n "$PACKAGE"
           dpkg-deb --info "$PACKAGE"
           dpkg-deb --contents "$PACKAGE"
+          dpkg-deb --field "$PACKAGE" Package Version Architecture
+          dpkg-deb --extract "$PACKAGE" "$RUNNER_TEMP/26p-package-check"
+          test -d "$RUNNER_TEMP/26p-package-check/var/jb/Library/MobileSubstrate/DynamicLibraries" || test -d "$RUNNER_TEMP/26p-package-check/Library/MobileSubstrate/DynamicLibraries"
+          echo "PACKAGE=$PACKAGE" >> "$GITHUB_ENV"
 
-      - name: Upload Debian package
+      - name: Upload verified Debian package
         uses: actions/upload-artifact@v4
         with:
           name: 26P-rootless-deb
-          path: 26P/packages/*.deb
+          path: ${{ github.workspace }}/${{ env.PACKAGE }}
           if-no-files-found: error
           retention-days: 14
