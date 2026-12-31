@@ -50,7 +50,7 @@ jobs:
           test -s 26P/control
           test -s 26P/Settings.bundle/Root.plist
           test -s 26P/Settings.bundle/Info.plist
-          test -s 26P/PrefsInfo.plist
+          test -s 26P/Info.plist
           test -s 26P/Root.plist
           test -s 26P/layout/Library/PreferenceLoader/Preferences/26P.plist
           python3 - <<'PY'
@@ -59,7 +59,7 @@ jobs:
           for name in (
               "26P/Settings.bundle/Root.plist",
               "26P/Settings.bundle/Info.plist",
-              "26P/PrefsInfo.plist",
+              "26P/Info.plist",
               "26P/Root.plist",
               "26P/layout/Library/PreferenceLoader/Preferences/26P.plist",
           ):
