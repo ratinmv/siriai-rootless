@@ -1,79 +1,110 @@
 #import <UIKit/UIKit.h>
 #import <Foundation/Foundation.h>
 
-// Appearance layer for the existing Apple Settings app.
+// 27setin system-wide appearance layer.
+// This runs in UIKit processes loaded by the jailbreak tweak loader.
 static NSString *const kPrefsPath = @"/var/mobile/Library/Preferences/com.ratin.27setin.plist";
+static NSString *const kChanged = @"com.ratin.27setin/preferences-changed";
 
 static NSDictionary *Setin27ReadPreferences(void) {
     return [NSDictionary dictionaryWithContentsOfFile:kPrefsPath] ?: @{};
 }
 
-static BOOL Setin27Enabled(NSString *key, BOOL fallback) {
-    id value = Setin27ReadPreferences()[key];
+static id Setin27Value(NSString *key) {
+    return Setin27ReadPreferences()[key];
+}
+
+static BOOL Setin27Bool(NSString *key, BOOL fallback) {
+    id value = Setin27Value(key);
     return value ? [value boolValue] : fallback;
+}
+
+static CGFloat Setin27GlassIntensity(void) {
+    id value = Setin27Value(@"glassIntensity");
+    CGFloat intensity = value ? [value floatValue] : 65.0;
+    return MIN(100.0, MAX(0.0, intensity));
 }
 
 static UIColor *Setin27TintColor(void) {
     return [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
         return traits.userInterfaceStyle == UIUserInterfaceStyleDark
-            ? [UIColor colorWithRed:0.58 green:0.65 blue:1.0 alpha:1.0]
-            : [UIColor colorWithRed:0.12 green:0.38 blue:0.88 alpha:1.0];
+            ? [UIColor colorWithRed:0.68 green:0.62 blue:1.0 alpha:1.0]
+            : [UIColor colorWithRed:0.31 green:0.22 blue:0.78 alpha:1.0];
     }];
 }
 
-// Accept id because Preferences' private controller classes are not declared
-// as UIViewController subclasses in the public SDK headers.
-static void Setin27Apply(id controller) {
-    if (![controller isViewLoaded]) return;
-    UIView *root = [controller view];
-    if (!root) return;
-
-    BOOL dark = Setin27Enabled(@"darkAppearance", NO);
+static void Setin27ApplyWindow(UIWindow *window) {
+    if (!window || !Setin27Bool(@"systemWideEnabled", YES)) return;
     if (@available(iOS 13.0, *)) {
-        root.overrideUserInterfaceStyle = dark ? UIUserInterfaceStyleDark : UIUserInterfaceStyleUnspecified;
+        BOOL dark = Setin27Bool(@"darkAppearance", NO);
+        window.overrideUserInterfaceStyle = dark ? UIUserInterfaceStyleDark : UIUserInterfaceStyleUnspecified;
     }
-    root.tintColor = Setin27Enabled(@"tintEnabled", YES) ? Setin27TintColor() : nil;
-
-    UIVisualEffectView *glass = (UIVisualEffectView *)[root viewWithTag:270027];
-    BOOL glassEnabled = Setin27Enabled(@"glassEnabled", YES);
-    if (glassEnabled && !glass) {
-        UIBlurEffect *effect = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial];
-        glass = [[UIVisualEffectView alloc] initWithEffect:effect];
-        glass.tag = 270027;
-        glass.frame = root.bounds;
-        glass.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-        glass.userInteractionEnabled = NO;
-        [root insertSubview:glass atIndex:0];
-    } else if (!glassEnabled && glass) {
-        [glass removeFromSuperview];
-    }
-
-    for (UIView *view in root.subviews) {
-        if (![view isKindOfClass:UITableView.class]) continue;
-        UITableView *table = (UITableView *)view;
-        table.backgroundColor = UIColor.clearColor;
-        table.backgroundView = nil;
-        for (UITableViewCell *cell in table.visibleCells) {
-            cell.backgroundColor = UIColor.clearColor;
-            cell.contentView.backgroundColor = UIColor.clearColor;
-        }
-    }
+    window.tintColor = Setin27Bool(@"tintEnabled", YES) ? Setin27TintColor() : nil;
 }
 
-%group Setin27Preferences
-%hook PSListController
-- (void)viewDidLoad { %orig; Setin27Apply(self); }
-- (void)viewDidLayoutSubviews { %orig; Setin27Apply(self); }
+%group Setin27SystemWide
+%hook UIWindow
+- (void)makeKeyAndVisible {
+    %orig;
+    Setin27ApplyWindow(self);
+}
+- (void)setTintColor:(UIColor *)color {
+    if (Setin27Bool(@"systemWideEnabled", YES) && Setin27Bool(@"tintEnabled", YES)) {
+        %orig(Setin27TintColor());
+    } else {
+        %orig(color);
+    }
+}
 %end
-%hook PSViewController
-- (void)viewDidLoad { %orig; Setin27Apply(self); }
+
+%hook UIViewController
+- (void)viewDidAppear:(BOOL)animated {
+    %orig;
+    Setin27ApplyWindow(self.view.window);
+}
+%end
+
+%hook UIBlurEffect
++ (instancetype)effectWithStyle:(UIBlurEffectStyle)style {
+    if (!Setin27Bool(@"systemWideEnabled", YES) || !Setin27Bool(@"glassEnabled", YES)) {
+        return %orig(style);
+    }
+    if (@available(iOS 13.0, *)) {
+        // Map blur requests to a shared material thickness. This affects UIKit
+        // blur effects created by apps; it does not rewrite private SpringBoard
+        // materials or guarantee identical Liquid Glass rendering everywhere.
+        CGFloat intensity = Setin27GlassIntensity();
+        UIBlurEffectStyle mapped = intensity >= 67.0
+            ? UIBlurEffectStyleSystemUltraThinMaterial
+            : (intensity >= 34.0
+                ? UIBlurEffectStyleSystemMaterial
+                : UIBlurEffectStyleSystemThickMaterial);
+        return %orig(mapped);
+    }
+    return %orig(style);
+}
 %end
 %end
 
 %ctor {
     @autoreleasepool {
-        if ([NSBundle.mainBundle.bundleIdentifier isEqualToString:@"com.apple.Preferences"]) {
-            %init(Setin27Preferences);
-        }
+        %init(Setin27SystemWide);
+        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
+            NULL,
+            ^(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    for (UIWindow *window in UIApplication.sharedApplication.windows) {
+                        Setin27ApplyWindow(window);
+                    }
+                });
+            },
+            (__bridge CFStringRef)kChanged,
+            NULL,
+            CFNotificationSuspensionBehaviorCoalesce);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            for (UIWindow *window in UIApplication.sharedApplication.windows) {
+                Setin27ApplyWindow(window);
+            }
+        });
     }
 }
