@@ -1,8 +1,8 @@
 Package: com.ratin.ios26port
 Name: 26P — iOS 26 Feature Port
-Version: 0.2.0
+Version: 0.3.0
 Architecture: iphoneos-arm64
-Description: Experimental iOS 26-inspired UIKit feature suite and Settings controls for iOS 15+.
+Description: Expanded iOS 26-inspired visual feature suite, Settings controls and setup tutorial for iOS 15+.
 Maintainer: Ratin
 Author: Ratin
 Section: Tweaks
