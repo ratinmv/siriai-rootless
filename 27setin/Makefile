@@ -10,4 +10,7 @@ Setin27_FILES = SettingsTweak.x
 Setin27_CFLAGS = -fobjc-arc
 Setin27_FRAMEWORKS = UIKit Foundation
 
+SUBPROJECTS += Prefs
+
 include $(THEOS_MAKE_PATH)/tweak.mk
+include $(THEOS_MAKE_PATH)/aggregate.mk
