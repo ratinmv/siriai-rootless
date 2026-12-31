@@ -1,7 +1,4 @@
 {
-    Filter = {
-        Bundles = (
-            "com.apple.Preferences"
-        );
-    };
+    // No process filter: the tweak must load in UIKit apps for system-wide
+    // tint, interface-style and UIKit blur customization.
 }
