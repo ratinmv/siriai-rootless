@@ -1,0 +1,8 @@
+{
+    entry = {
+        bundle = "TwentySixPortPrefs";
+        cell = "PSLinkCell";
+        detail = "P26RootListController";
+        label = "26P";
+    };
+}
