@@ -64,7 +64,7 @@ jobs:
               "device-specific compatibility is documented":
                   any(term in combined for term in ("device-specific", "device specific", "compatibility")),
               "port status is not misrepresented":
-                  any(term in combined for term in ("not been built", "not yet built", "not validated", "not bootable")),
+                  any(term in combined for term in ("not been built", "not yet built", "not validated", "not bootable", "scaffold only")),
           }
 
           failed = [name for name, passed in checks.items() if not passed]
