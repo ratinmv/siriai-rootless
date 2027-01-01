@@ -1,0 +1,48 @@
+name: Build iOS 26.7.5 Complete DEB
+
+on:
+  push:
+    branches:
+      - iOS-26-for-iPod-touch-7
+    paths:
+      - "packages/ios-26.7.5-complete/**"
+      - ".github/workflows/build-ios26-deb.yml"
+  pull_request:
+    branches:
+      - iOS-26-for-iPod-touch-7
+    paths:
+      - "packages/ios-26.7.5-complete/**"
+      - ".github/workflows/build-ios26-deb.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Debian package metadata
+        run: |
+          test -f packages/ios-26.7.5-complete/DEBIAN/control
+          grep -q '^Package: com.ratinmv.ios26-complete$' packages/ios-26.7.5-complete/DEBIAN/control
+          grep -q '^Architecture: iphoneos-arm64$' packages/ios-26.7.5-complete/DEBIAN/control
+
+      - name: Build rootless DEB
+        run: |
+          mkdir -p dist
+          dpkg-deb --build --root-owner-group packages/ios-26.7.5-complete dist/com.ratinmv.ios26-complete_0.1.0_iphoneos-arm64.deb
+
+      - name: Inspect package
+        run: |
+          dpkg-deb --info dist/com.ratinmv.ios26-complete_0.1.0_iphoneos-arm64.deb
+          dpkg-deb --contents dist/com.ratinmv.ios26-complete_0.1.0_iphoneos-arm64.deb
+
+      - name: Upload DEB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-26.7.5-complete-deb
+          path: dist/*.deb
+          if-no-files-found: error
