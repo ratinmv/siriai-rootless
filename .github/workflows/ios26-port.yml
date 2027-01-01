@@ -1,0 +1,105 @@
+name: iOS 26 iPod touch 7 — All-in-One Validation
+
+on:
+  push:
+    branches:
+      - iOS-26-for-iPod-touch-7
+  pull_request:
+    branches:
+      - iOS-26-for-iPod-touch-7
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ipod9-ios26-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-project:
+    name: Research, structure and compatibility checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate required project files and device identity
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import sys
+
+          required = [Path("README.md"), Path("IPOD-PORT-RESEARCH.md")]
+          missing = [str(p) for p in required if not p.is_file()]
+          if missing:
+              print("Missing required files:", ", ".join(missing))
+              sys.exit(1)
+
+          readme = Path("README.md").read_text(encoding="utf-8")
+          research = Path("IPOD-PORT-RESEARCH.md").read_text(encoding="utf-8")
+          combined = (readme + "\n" + research).lower()
+
+          checks = {
+              "target model A2178": "a2178" in combined,
+              "product identifier iPod9,1": "ipod9,1" in combined,
+              "board identifier N112AP": "n112ap" in combined,
+              "A10/T8010 platform": "a10" in combined and "t8010" in combined,
+              "iOS 15.8.8 baseline": "15.8.8" in combined,
+              "device-specific compatibility is documented":
+                  any(term in combined for term in ("device-specific", "device specific", "compatibility")),
+              "port status is not misrepresented":
+                  any(term in combined for term in ("not been built", "not yet built", "not validated", "not bootable")),
+          }
+
+          failed = [name for name, passed in checks.items() if not passed]
+          for name, passed in checks.items():
+              print(("PASS" if passed else "FAIL") + " — " + name)
+
+          if failed:
+              print("\nValidation failed:", "; ".join(failed))
+              sys.exit(1)
+          print("\nAll project preflight checks passed.")
+          PY
+
+      - name: Check for accidentally committed firmware or disk images
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          forbidden_suffixes = {".ipsw", ".dmg", ".img", ".bin"}
+          found = [
+              str(p) for p in Path(".").rglob("*")
+              if p.is_file() and ".git" not in p.parts
+              and p.suffix.lower() in forbidden_suffixes
+          ]
+          if found:
+              print("Unexpected firmware/disk-image files:")
+              print("\n".join(found))
+              raise SystemExit(1)
+          print("PASS — no firmware or disk-image binaries are committed.")
+          PY
+
+      - name: Write validation summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "# iPod touch 7 iOS 26 — CI validation"
+            echo
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Branch/ref: \`${GITHUB_REF_NAME}\`"
+            echo "- Target: iPod9,1 / A2178 / N112AP"
+            echo "- Baseline: iOS 15.8.8"
+            echo
+            echo "This workflow validates project metadata and repository hygiene."
+            echo "It does not build, install, boot, flash, or claim to validate iOS firmware."
+          } >> "$GITHUB_STEP_SUMMARY"
