@@ -1,46 +1,46 @@
-# iOS 26-inspired port research — iPod touch 7
+# iOS 26 research — iPod touch 7
 
-Research branch for investigating a modern iOS experience on the iPod touch (7th generation).
+Research project for assessing whether the iPod touch (7th generation) can be adapted to run a later iOS release.
 
-**Target:** iPod touch 7 · `iPod9,1` · board `N112AP` · A10/T8010 · iOS 15.8.8 baseline.
+**Target:** iPod touch 7 · `iPod9,1` · board `N112AP` · A10/T8010 · model A2178 · official baseline iOS 15.8.8 (19H422).
 
-## Important distinction
+## Important new prior art
 
-A real iOS 18 port for iPhone 7 now exists. It adapts iPadOS 18.7.13 from the A10-based iPad 7 to iPhone 7 hardware, combining newer system components with device-specific older drivers, boot components and compatibility patches. The upstream project documents a tethered boot and a Mac-based environment.
+A public iOS 26.7.5 port for iPhone 7 and 7 Plus was published on 30 December 2026: [amy-and-nicole/iphone-7-7p-ios-26](https://github.com/amy-and-nicole/iphone-7-7p-ios-26).
 
-That proves an A10-era device can be made to run a later system with substantial specialist work. It does **not** mean an iOS 26 port is immediately available for the iPod touch. iPad 7 itself is excluded from iPadOS 26, so it cannot serve as an iOS 26 donor system. Apple's current compatibility list also excludes the iPod touch 7.
+Its README describes a hybrid port assembled from:
+- iPadOS 26.7.5 system components originally built for an A12X iPad Pro;
+- a tvOS 26.6.1 kernel adapted for A10 iPhone hardware;
+- iPhone-only system files from the iPhone SE (2nd generation);
+- the target iPhone 7's own iOS 15 drivers and hardware-specific files;
+- model-specific device descriptions and compatibility patches.
 
-## What the iPhone 7 port demonstrates
+This is significant: the iPhone 7 port does **not** simply install an iPad 7 build, and it does not use the A10 iPad 7 as the iOS 26 donor. It combines components from several Apple platforms and versions.
 
-The upstream iPhone 7 project describes these broad engineering pieces:
+## Why the iPod port is not a copy-and-paste job
 
-- A newer iPadOS system and kernel as the software base.
-- The target phone's own device tree and hardware drivers.
-- Adapted boot and security components.
-- Separate compatibility work for hardware such as camera, audio, power, sensors and cellular.
-- A per-device boot process; the project is not a conventional IPSW restore.
+The iPod touch 7 shares the A10/T8010 family, but its product identity and hardware configuration are different: `iPod9,1` / `N112AP`. The iPhone 7 port's device-specific files are not interchangeable with iPod files.
 
-Reference implementation: [amy-and-nicole/iphone-7-7p-ios-18](https://github.com/amy-and-nicole/iphone-7-7p-ios-18).
+A credible iPod adaptation would require independent compatibility research for:
+- display, backlight and touchscreen;
+- Wi-Fi and Bluetooth;
+- audio input/output;
+- front and rear cameras;
+- sensors, buttons, charging and power management;
+- iPod-specific device description and boot configuration;
+- system services that expect phone-only hardware, such as cellular telephony.
 
-## Differences that matter for iPod touch 7
+The iPhone 7 port is useful prior art, not proof that an iPod build already exists.
 
-The iPod touch is not an iPhone 7 with its cellular parts removed. It has a different board identity (`N112AP`, `iPod9,1`) and its own display, camera, audio, power and device-tree configuration. Its A10/T8010 processor is in the same family, but matching processor architecture alone does not make another device's firmware compatible.
+## Scope of this repository
 
-The iPod-specific investigation would need to establish, independently:
+This branch is for documenting compatibility, maintaining a device-specific requirements matrix, and developing non-destructive software that can be validated without altering firmware. It does not claim to contain a bootable iOS 26 image.
 
-1. Whether a supported research boot environment can target `iPod9,1`.
-2. Whether the newer system's kernel can be made compatible with the iPod's device tree and hardware.
-3. Which iPod 15.8.8 drivers and firmware components are needed for display, touch, Wi-Fi, Bluetooth, audio, camera, buttons and power management.
-4. Which newer-system services assume iPhone/iPad-only hardware and must be excluded or adapted.
-5. Whether the result is stable enough to test without risking the user's everyday device.
+I will not include instructions or automation for exploiting boot security, bypassing device protections, or flashing an unverified system image. Those are device-level operations with a real risk of data loss or an unusable device.
 
-This repository does not include or automate boot exploits, security bypasses, firmware installation, or device restore operations. Those steps can permanently disrupt a device and require specialist hardware research and recovery capability.
+## Development environment
 
-## Realistic project target
-
-- **iOS 18 research:** a more plausible first research target because an A10 iPad 7 runs iPadOS 18 and an iPhone 7 port is documented.
-- **iOS 26:** not a direct porting target from iPad 7; the A10 iPad 7 is not supported by iPadOS 26. A genuine port would require a compatible newer-system base and much more extensive architecture work.
-- **Windows 11 + GitHub:** suitable for source control, documentation, static checks and some automated builds. They do not replace the specialist device-side boot and validation environment used by the upstream project.
+Windows 11 and GitHub can be used for source control, documentation, static analysis and some automated builds. The upstream iPhone 7 project documents a Mac-based build/install environment. The current Windows-only setup is therefore not sufficient to reproduce that complete workflow.
 
 ## Device facts
 
@@ -50,16 +50,15 @@ This repository does not include or automate boot exploits, security bypasses, f
 | Product identifier | `iPod9,1` |
 | Board | `N112AP` |
 | SoC | Apple A10 Fusion / T8010 |
-| Model number | A2178 |
+| Model | A2178 |
 | Official baseline | iOS 15.8.8 (19H422) |
 
 ## References
 
-- [Upstream iPhone 7 / 7 Plus iOS 18 port](https://github.com/amy-and-nicole/iphone-7-7p-ios-18)
-- [iPod touch 7 device identifiers](https://ipsw.me/iPod9%2C1/info/)
-- [Apple: iPad models compatible with iPadOS 26](https://support.apple.com/guide/ipad/ipad-models-compatible-with-ipados-26-ipad213a25b2/26/ipados/26)
-- [Apple: security releases and supported devices](https://support.apple.com/en-us/100100)
+- [iOS 26.7.5 port for iPhone 7 / 7 Plus](https://github.com/amy-and-nicole/iphone-7-7p-ios-26)
+- [iPod touch 7 device information](https://www.ipswdl.com/info/iPod9%2C1)
+- [Apple security releases](https://support.apple.com/en-euro/100100)
 
 ## Status
 
-Research baseline documented. No firmware has been built, installed, or modified by this repository.
+Prior-art analysis updated. No iPod firmware has been built, installed, or modified by this repository.
