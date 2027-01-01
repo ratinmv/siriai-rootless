@@ -26,8 +26,8 @@ jobs:
         shell: bash
         run: |
           mkdir -p source
-          curl --fail --location --silent --show-error \\
-            "https://codeload.github.com/ratinmv/siriai-rootless/tar.gz/refs/heads/iOS-26-for-iPod-touch-7" \\
+          curl --fail --location --silent --show-error \
+            "https://codeload.github.com/ratinmv/siriai-rootless/tar.gz/refs/heads/iOS-26-for-iPod-touch-7" \
             | tar -xz --strip-components=1 -C source
 
       - name: Validate Debian package metadata
