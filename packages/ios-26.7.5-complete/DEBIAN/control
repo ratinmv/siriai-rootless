@@ -1,0 +1,9 @@
+Package: com.ratinmv.ios26-complete
+Name: iOS 26.7.5 Complete
+Version: 0.1.0
+Architecture: iphoneos-arm64
+Description: Rootless iOS 26.7.5-inspired interface customization package for iPod touch 7.
+Maintainer: RatinMV
+Author: RatinMV
+Section: Tweaks
+Depends: firmware (>= 15.0), firmware (<< 16.0)
