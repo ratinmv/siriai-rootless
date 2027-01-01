@@ -22,23 +22,29 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: iOS-26-for-iPod-touch-7
-          fetch-depth: 0
+      - name: Download source archive (no Git checkout)
+        shell: bash
+        run: |
+          mkdir -p source
+          curl --fail --location --silent --show-error \\
+            "https://codeload.github.com/ratinmv/siriai-rootless/tar.gz/refs/heads/iOS-26-for-iPod-touch-7" \\
+            | tar -xz --strip-components=1 -C source
 
       - name: Validate Debian package metadata
+        working-directory: source
         run: |
           test -f packages/ios-26.7.5-complete/DEBIAN/control
           grep -q '^Package: com.ratinmv.ios26-complete$' packages/ios-26.7.5-complete/DEBIAN/control
           grep -q '^Architecture: iphoneos-arm64$' packages/ios-26.7.5-complete/DEBIAN/control
 
       - name: Build rootless DEB
+        working-directory: source
         run: |
           mkdir -p dist
           dpkg-deb --build --root-owner-group packages/ios-26.7.5-complete dist/com.ratinmv.ios26-complete_0.1.0_iphoneos-arm64.deb
 
       - name: Inspect package
+        working-directory: source
         run: |
           dpkg-deb --info dist/com.ratinmv.ios26-complete_0.1.0_iphoneos-arm64.deb
           dpkg-deb --contents dist/com.ratinmv.ios26-complete_0.1.0_iphoneos-arm64.deb
@@ -47,5 +53,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-26.7.5-complete-deb
-          path: dist/*.deb
+          path: source/dist/*.deb
           if-no-files-found: error
