@@ -23,11 +23,13 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - name: Check out project
-        uses: actions/checkout@v4
-        with:
-          ref: iOS-26-for-iPod-touch-7
-          fetch-depth: 0
+      - name: Download source archive (no Git checkout)
+        shell: bash
+        run: |
+          mkdir -p source
+          curl --fail --location --silent --show-error \\
+            "https://codeload.github.com/ratinmv/siriai-rootless/tar.gz/refs/heads/iOS-26-for-iPod-touch-7" \\
+            | tar -xz --strip-components=1 -C source
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -35,6 +37,7 @@ jobs:
           python-version: "3.12"
 
       - name: Validate required project files and device identity
+        working-directory: source
         shell: bash
         run: |
           python - <<'PY'
@@ -74,6 +77,7 @@ jobs:
           PY
 
       - name: Check for accidentally committed firmware or disk images
+        working-directory: source
         shell: bash
         run: |
           python - <<'PY'
