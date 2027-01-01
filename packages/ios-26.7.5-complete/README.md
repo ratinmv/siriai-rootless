@@ -32,4 +32,4 @@ The repository CI workflow builds the Debian archive from this directory. The re
 
 ## Status
 
-Scaffold only. No interface features are claimed as implemented until their code exists and they pass device-specific testing.
+Scaffold only. The current Debian archive contains package metadata and documentation, not an active SpringBoard tweak or implemented iOS 26 interface features. The archive is therefore a packaging proof, not a finished user-facing port. Feature implementation remains outstanding; device testing is not required to write that code, but compatibility claims must remain unverified until tested.
