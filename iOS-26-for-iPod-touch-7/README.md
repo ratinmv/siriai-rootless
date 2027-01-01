@@ -1,53 +1,38 @@
-# iOS 26 for iPod touch 7
+# iOS 26 research for iPod touch 7
 
-An experimental compatibility and interface project for the **iPod touch (7th generation)**, whose latest official iOS release is **iOS 15.8.8**.
+An experimental research project for the **iPod touch (7th generation)**: `iPod9,1`, board `N112AP`, A10/T8010, model A2178.
 
-## What this project is
+## New finding: iOS 18 on iPhone 7
 
-The goal is to investigate how much of the iOS 26 experience can be brought to this device using:
-- GitHub for source control and automated builds;
-- Windows 11 as the development computer;
-- the iPod touch connected by USB for supported installation and testing.
+A genuine iOS 18 port for iPhone 7/7 Plus exists. It adapts iPadOS 18.7.13 from the A10 iPad 7 to iPhone 7 hardware. It combines the newer system/kernel with target-specific device-tree and driver components, adapted boot/security components, and patches for individual hardware subsystems. It is a specialist system port, not a visual theme or a normal app.
 
-This is **not** an iOS 26 firmware port. The iPod touch 7 cannot boot Apple's iOS 26 firmware: it is not a supported device, and iOS system firmware is cryptographically signed. A GitHub repository cannot change the device's hardware support or make an unsigned modern IPSW boot.
+Reference: https://github.com/amy-and-nicole/iphone-7-7p-ios-18
 
-## Project approach
+## Applying that research to iPod touch 7
 
-The project will use a staged approach:
+The iPod touch 7 also uses A10/T8010, but its identity is different: `iPod9,1` / `N112AP`. It is not an iPhone 7. The iPhone's device tree and hardware drivers cannot simply be copied over. A real port would need independent compatibility work for the iPod's display, touch, Wi-Fi, Bluetooth, audio, cameras, sensors, buttons and power management.
 
-1. **Device and compatibility research** — record the exact model identifier, current iOS build, available storage, and hardware capabilities. Do not publish device serial numbers or other identifiers.
-2. **Standalone interface prototype** — build an iOS 15-compatible app that demonstrates selected iOS 26-inspired interface elements using public UIKit APIs.
-3. **Optional system-wide layer** — only investigate supported, reversible customisation methods if the device is already in a compatible, legally obtained development environment. This is separate from the non-jailbreak app and is not required for the prototype.
-4. **Automated validation** — use GitHub Actions to compile and validate project files where possible.
-5. **Real-device testing** — test on the iPod touch and document what works, what is limited, and what cannot be supported.
+The iOS 18 iPhone port is useful prior art, but does not prove that the iPod port is already solved.
 
-## What may be possible
+## iOS 26 limitation
 
-- A standalone app with a modern translucent interface, updated controls, animations, and redesigned screens.
-- Custom wallpapers and visual assets.
-- Selected interface changes inside the app itself.
-- Build automation through GitHub Actions.
+The iPad 7 is not compatible with iPadOS 26, so it cannot provide an iOS 26 donor system. The iPod touch 7 is also not officially supported by iOS 26. A genuine iOS 26 port is therefore a separate and substantially harder research problem; it must not be represented as completed or bootable without real-device validation.
 
-## What cannot be promised
+## Project scope
 
-- Replacing the actual iOS 15 operating system with iOS 26.
-- Changing the version reported by Settings to iOS 26.
-- Replacing Apple's system apps or system frameworks on a non-jailbroken device.
-- Bringing hardware-dependent features or Apple services to unsupported hardware.
-- Installing an unofficial IPSW and expecting it to boot like an official update.
+This repository can host device research, compatibility records, safe source-level analysis, non-destructive prototypes and automated checks. It does not provide boot exploit steps, security-bypass procedures, firmware flashing automation or recovery commands.
 
-## Safety and recovery
+Do not restore the iPod with unofficial firmware or run unknown executables. Keep a current backup and involve an experienced adult before any device-level experimentation.
 
-Do not restore the iPod with an unofficial IPSW, unknown configuration profile, or random executable. Keep a current backup before testing software. Do not share device serial numbers, UDIDs, Apple Account credentials, or pairing records in issues or logs.
-
-## Initial target
+## Device baseline
 
 - Device: iPod touch (7th generation)
-- Current baseline: iOS 15.8.8
-- Development host: Windows 11
-- Source and build automation: GitHub
-- First deliverable: a working, installable iOS 15 app prototype — not a modified operating system.
+- Identifier: `iPod9,1`
+- Board: `N112AP`
+- SoC: A10 Fusion / T8010
+- Latest official baseline: iOS 15.8.8 (19H422)
+- Development: Windows 11 + GitHub
 
 ## Status
 
-Project initialisation only. No firmware has been modified and no iOS 26 build exists.
+Research notes updated from the documented iPhone 7 iOS 18 port. No iPod firmware image has been built or tested.
